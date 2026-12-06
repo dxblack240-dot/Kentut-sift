@@ -35,7 +35,7 @@ jobs:
             exit 1
           fi
 
-          cp -a "$PROJECT_DIR"/. .
+          rsync -a --exclude='.github/' "$PROJECT_DIR"/ ./
           rm "$ZIP"
 
       - name: Commit extracted project
