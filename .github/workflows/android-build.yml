@@ -42,6 +42,11 @@ jobs:
           fi
           cat build.gradle.kts app/build.gradle.kts
 
+      - name: Naikkan compileSdk ke 37.1
+        run: |
+          sed -i -E 's/^([[:space:]]*)compileSdk[[:space:]]*=[[:space:]]*37[[:space:]]*$/\1compileSdk { version = release(37) { minorApiLevel = 1 } }/' app/build.gradle.kts
+          grep -n 'minorApiLevel = 1' app/build.gradle.kts
+
       - name: Build and test APK
         run: |
           gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug
