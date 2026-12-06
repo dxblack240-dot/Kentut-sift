@@ -1,4 +1,3 @@
-
 name: KENTUT Android APK Build
 
 on:
@@ -28,6 +27,20 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.6.0'
+
+      - name: Ganti kapt ke KSP
+        run: |
+          sed -i -E 's/id\("org\.jetbrains\.kotlin\.kapt"\) version "[^"]*"/id("com.google.devtools.ksp") version "2.3.13"/' build.gradle.kts
+          sed -i -E \
+            -e 's/id\("org\.jetbrains\.kotlin\.kapt"\)/id("com.google.devtools.ksp")/' \
+            -e 's/^([[:space:]]*)kapt\("/\1ksp("/' \
+            -e '/^kapt[[:space:]]*\{/,/^\}/d' \
+            app/build.gradle.kts
+          if grep -n 'kapt' build.gradle.kts app/build.gradle.kts; then
+            echo "Masih ada kapt, periksa baris di atas"
+            exit 1
+          fi
+          cat build.gradle.kts app/build.gradle.kts
 
       - name: Build and test APK
         run: |
